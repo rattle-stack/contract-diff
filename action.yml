@@ -1,0 +1,31 @@
+name: RattleStack Contract Diff
+description: Review changed Rattle contracts and declarations in the job summary, with an optional check for changes or unreadable files.
+author: RattleStack
+branding:
+  icon: git-pull-request
+  color: orange
+
+inputs:
+  base:
+    description: Base commit or ref. Defaults to the pull request base SHA.
+    required: false
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Commit or ref to review. Defaults to the pull request head SHA.
+    required: false
+    default: ${{ github.event.pull_request.head.sha }}
+  fail-on-change:
+    description: Fail if a contract or declaration changes or a changed Rattle file cannot be read.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Review changed Rattle declarations
+      shell: bash
+      env:
+        RATTLE_BASE: ${{ inputs.base }}
+        RATTLE_HEAD: ${{ inputs.head }}
+        RATTLE_FAIL_ON_CHANGE: ${{ inputs.fail-on-change }}
+      run: bash "$GITHUB_ACTION_PATH/contracts/review.sh"

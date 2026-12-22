@@ -1,0 +1,11 @@
+RattleStack Contract Diff
+
+The contract reader and pull request reporter in contracts/ are unchanged
+copies of contracts/rattle_contracts.py and contracts/pull_request.py from
+RattleStack Tools. The review tests adapt cases from its pull request suite.
+
+RattleStack Tools, Apache License 2.0
+https://github.com/rattle-stack/tools/tree/84e5eb4fe6d252e1e828703804c553d0915e54c3/contracts
+
+RattleStack is an independent community project. This action does not
+bundle the Rattle compiler or the AnTT proof assistant.

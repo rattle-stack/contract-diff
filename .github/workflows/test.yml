@@ -1,0 +1,62 @@
+name: Test Contract Diff
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Pushes test the pushed implementation. For PRs, keep all executable
+      # code on the base revision and review the candidate as Git data below.
+      - name: Check out the action and tests
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Run the shell and Git history tests
+        run: |
+          shellcheck contracts/review.sh
+          python3 -B -m unittest discover -s tests -v
+
+      - name: Create an isolated review fixture
+        id: fixture
+        run: python3 -B tests/history.py >> "$GITHUB_OUTPUT"
+
+      - name: Report a tighter precondition and a changed type alias
+        uses: ./
+        env:
+          GIT_DIR: ${{ steps.fixture.outputs.git_dir }}
+        with:
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.head }}
+
+      - name: Accept a body-only edit in strict mode
+        uses: ./
+        env:
+          GIT_DIR: ${{ steps.fixture.outputs.git_dir }}
+        with:
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.body }}
+          fail-on-change: 'true'
+
+      - name: Fetch pull request history separately
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: review-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Review this pull request using the default inputs
+        if: github.event_name == 'pull_request'
+        uses: ./
+        env:
+          GIT_DIR: ${{ github.workspace }}/review-source/.git
+          GIT_WORK_TREE: ${{ github.workspace }}/review-source
