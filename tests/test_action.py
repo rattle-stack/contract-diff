@@ -83,6 +83,13 @@ class ActionTests(unittest.TestCase):
     def test_missing_input_is_a_setup_error(self):
         self.assertIn("both base and head", self.review("", "", expected=2))
 
+    def test_truncated_modifier_cannot_crash_or_pass_review(self):
+        base = self.repo.snapshot({})
+        head = self.repo.snapshot({"unfinished.rt": "pub fn"}, base)
+        text = self.review(base, head, "true", expected=1)
+        self.assertIn("Review incomplete", text)
+        self.assertIn("unfinished.rt:1:", text)
+
     def test_unknown_commit_is_a_setup_error(self):
         self.assertIn("fetch-depth", self.review("0" * 40, "topic", expected=2))
 
