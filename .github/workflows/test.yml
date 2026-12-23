@@ -15,7 +15,7 @@ jobs:
       # Pushes test the pushed implementation. For PRs, keep all executable
       # code on the base revision and review the candidate as Git data below.
       - name: Check out the action and tests
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
@@ -48,7 +48,7 @@ jobs:
 
       - name: Fetch pull request history separately
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: review-source
           fetch-depth: 0
